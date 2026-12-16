@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workshopee Prospecção</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body class="side">
+  <div class="chrome">
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">W</span>
+        <div><b>Workshopee</b><span class="sub">Prospecção</span></div>
+      </div>
+      <div class="cap" id="capBox" title="Prospecções realizadas hoje">
+        <div class="cap-line"><b id="used">–</b> <small>prospecções hoje</small></div>
+        <div class="meter" id="meterBox"><i id="meter"></i></div>
+      </div>
+      <button id="gear" class="icon" title="Opções" aria-label="Abrir opções">⚙</button>
+    </header>
+
+    <div id="alert" class="alert" hidden>
+      <span id="alertText"></span>
+      <button id="flush" class="mini" hidden>Reenviar</button>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="perfil" aria-selected="true">Perfil</button>
+      <button role="tab" data-tab="fila" aria-selected="false">Fila <span id="qn" class="badge">0</span></button>
+      <button role="tab" data-tab="busca" aria-selected="false">Busca <span id="cqn" class="badge">0</span></button>
+      <button role="tab" data-tab="rapport" aria-selected="false">Rapport</button>
+      <button role="tab" data-tab="funil" aria-selected="false">Funil</button>
+    </nav>
+  </div>
+
+  <main>
+    <!-- PERFIL -->
+    <section id="tab-perfil" class="tab">
+      <div id="empty" class="empty" hidden>
+        <div class="empty-ico" aria-hidden="true">in</div>
+        <p><b>Abra um perfil do LinkedIn</b></p>
+        <p class="muted">Navegue normalmente. Quando a aba ativa estiver em <code>linkedin.com/in/…</code>, o perfil aparece aqui.</p>
+        <p><button id="emptyNext" class="btn">Abrir próximo da fila</button></p>
+      </div>
+
+      <div id="profile" hidden>
+        <div class="card person">
+          <div class="avatar" id="avatar" aria-hidden="true">?</div>
+          <div class="who">
+            <input id="name" class="ghost name" placeholder="Nome" aria-label="Nome" autocomplete="off">
+            <input id="title" class="ghost" placeholder="Cargo" aria-label="Cargo" autocomplete="off">
+            <input id="company" class="ghost" placeholder="Empresa" aria-label="Empresa" autocomplete="off">
+          </div>
+          <span id="chip" class="chip" data-estado="novo">Novo</span>
+        </div>
+        <div class="tools">
+          <button id="reread" class="linklike">Reler da página</button>
+          <button id="diag" class="linklike">Copiar diagnóstico da leitura</button>
+        </div>
+        <button id="add" class="btn primary block">Adicionar à fila</button>
+
+        <p id="lockNote" class="muted lock-note">Adicione o contato à fila para gerar mensagens e registrar eventos.</p>
+
+        <div class="card" id="msgCard">
+          <h3>Mensagem</h3>
+          <div class="seg" id="goal" role="group" aria-label="Objetivo da mensagem">
+            <button data-goal="primeiro_contato" aria-pressed="true">Primeiro contato</button>
+            <button data-goal="follow_up" aria-pressed="false">Follow-up</button>
+            <button data-goal="resposta" aria-pressed="false">Resposta</button>
+          </div>
+          <input id="extra" placeholder="Contexto opcional (ex.: cole a mensagem recebida)" autocomplete="off">
+          <button id="gen" class="btn primary block">Gerar mensagem</button>
+          <textarea id="draft" placeholder="O rascunho aparece aqui. Edite antes de enviar — nada é enviado automaticamente."></textarea>
+          <div class="row between">
+            <small id="count" class="muted">0 caracteres</small>
+            <div class="row">
+              <button id="insert" class="btn">Inserir no campo</button>
+              <button id="copy" class="btn">Copiar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="evCard">
+          <h3>Registrar</h3>
+          <div class="events" id="events"></div>
+          <p class="ev-legend">✓ realizado · ● atual · → próximo sugerido</p>
+          <p id="archivedNote" class="archived-note" hidden></p>
+          <button id="pfReopen" class="btn" hidden title="Volta o contato à etapa em que estava; o arquivamento fica no histórico">Reabrir</button>
+          <button id="pfReject" class="btn">Rejeitar e arquivar →</button>
+          <div id="pfRejectPanel" class="reject-panel" hidden></div>
+          <details>
+            <summary>Histórico</summary>
+            <ol id="hist" class="hist"></ol>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILA -->
+    <section id="tab-fila" class="tab" hidden>
+      <div class="card">
+        <button id="next" class="btn primary block">Abrir próximo da fila</button>
+        <p id="nextMsg" class="muted next-msg"></p>
+      </div>
+      <ul id="queue" class="list"></ul>
+      <p id="queueEmpty" class="muted" hidden>Fila vazia. Adicione perfis pela aba Perfil.</p>
+    </section>
+
+    <!-- BUSCA -->
+    <section id="tab-busca" class="tab" hidden>
+      <!-- Tela 1: lista (Query Engine, captura e fila) -->
+      <div id="buscaLista">
+      <div class="people-search">
+        <input id="peopleSearch" type="search" placeholder="Buscar pessoa: nome, cargo ou empresa" autocomplete="off" aria-label="Buscar pessoa por nome, cargo ou empresa" aria-controls="searchResults">
+      </div>
+
+      <div id="searchResultsBox" hidden>
+        <h3 class="section-title" aria-live="polite">Resultados (<span id="srCount">0</span>)</h3>
+        <ul id="searchResults" class="list cand-rows"></ul>
+        <p id="srEmpty" class="muted" hidden>Ninguém encontrado. A busca cobre candidatos de todas as Search Definitions e contatos do funil.</p>
+      </div>
+
+      <div id="buscaHome">
+      <div class="card" id="queryCard">
+        <h3>Query Engine</h3>
+        <select id="searchDef" aria-label="Search Definition"></select>
+        <p id="searchHypothesis" class="muted small"></p>
+        <div class="row">
+          <button id="genSearch" class="btn">Gerar busca</button>
+          <button id="openSearch" class="btn primary" disabled>Abrir busca no LinkedIn</button>
+        </div>
+        <input id="searchUrl" class="ghost small" readonly aria-label="URL da busca gerada" placeholder="A URL gerada aparece aqui">
+      </div>
+
+      <div class="card">
+        <h3>Capturar candidatos</h3>
+        <p class="muted small">Abra a busca, deixe os resultados carregarem e capture o que estiver visível na página. Não pagina nem clica sozinho.</p>
+        <button id="captureCand" class="btn block">Capturar candidatos desta página</button>
+      </div>
+
+      <h3 class="section-title" id="queueTitle">Fila de candidatos (<span id="cqCount">0</span>)</h3>
+      <ul id="candidateQueue" class="list cand-rows"></ul>
+      <p id="candidateEmpty" class="muted" hidden>Nenhum candidato pendente para esta busca.</p>
+      </div>
+      </div>
+
+      <!-- Tela 2: card da pessoa (triagem + funil). Anterior/Próximo andam pela
+           lista de onde ela foi aberta, congelada naquele momento. -->
+      <div id="buscaAnalise" hidden>
+        <nav class="crumbs" aria-label="Você está em">
+          <ol>
+            <li><button id="crumbBusca" class="linklike">Busca</button></li>
+            <li><button id="crumbDef" class="linklike" title="Voltar à lista de onde você veio"></button></li>
+            <li id="crumbCand" aria-current="page"></li>
+          </ol>
+        </nav>
+
+        <div class="pager">
+          <button id="candPrev" class="btn" aria-label="Pessoa anterior da lista">‹ Anterior</button>
+          <span id="candPos" class="muted"></span>
+          <button id="candNext" class="btn" aria-label="Próxima pessoa da lista">Próximo ›</button>
+        </div>
+
+        <div class="card">
+          <div class="an-head">
+            <div class="grow">
+              <div id="anName" class="an-name"></div>
+              <div id="anRole" class="muted"></div>
+            </div>
+            <span id="anChip" class="chip"></span>
+          </div>
+          <div class="row">
+            <button id="anOpen" class="btn">Abrir perfil</button>
+            <button id="anBack" class="btn" aria-label="Voltar aos resultados da busca">↩ Resultados</button>
+          </div>
+
+          <div class="tag-field">
+            <span class="field-label" id="anTagLabel">Tags</span>
+            <div id="anTagBox" class="tag-box">
+              <input id="anTagInput" aria-labelledby="anTagLabel" placeholder="Adicionar tag…" autocomplete="off">
+            </div>
+            <div id="anTagSuggest" class="tag-suggest" role="listbox" hidden></div>
+          </div>
+          <label>Confiança <select id="anConfidence"></select></label>
+          <label>Why now / evidência / notas <textarea id="anNotes"></textarea></label>
+
+          <div class="an-block" id="anMsgBlock">
+            <div class="row between">
+              <span class="field-label" id="anMsgLabel">Mensagem</span>
+              <button id="anGen" class="linklike small">Gerar com IA</button>
+            </div>
+            <textarea id="anDraft" placeholder="Escreva ou gere a nota. Nada é enviado automaticamente."></textarea>
+            <div class="row between">
+              <small id="anCount" class="muted">0 caracteres</small>
+              <div class="row">
+                <button id="anInsert" class="btn mini" title="Insere no campo de convite/mensagem aberto no LinkedIn">Inserir</button>
+                <button id="anCopy" class="btn mini">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="an-block" id="anRegister">
+            <span class="field-label">Registrar o que você fez no LinkedIn</span>
+            <div class="events" id="anEvents"></div>
+            <p class="ev-legend">✓ realizado · ● atual · → próximo sugerido</p>
+            <p id="anWait" class="muted small" hidden></p>
+            <p id="anNote" class="archived-note" hidden></p>
+            <button id="anReopen" class="btn" hidden title="Volta para a triagem (rejeitado) ou para a etapa em que estava (arquivado); o motivo fica no histórico">Reabrir</button>
+            <button id="anReject" class="btn">Rejeitar →</button>
+            <div id="rejectPanel" class="reject-panel" hidden></div>
+            <p class="muted small">Registrar a primeira etapa coloca a pessoa no funil. Você continua neste card; para seguir, use Próximo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RAPPORT (experiment/auto-inmail: rascunho de InMail por conversa com o Opus,
+         em vez do botão de um clique só da aba Perfil/Busca) -->
+    <section id="tab-rapport" class="tab" hidden>
+      <p class="muted small">Experimento — piloto de 10 leads da Q05. Trabalha no perfil aberto na aba ativa, como a aba Perfil.</p>
+      <div id="rpEmpty" class="empty" hidden>
+        <p><b>Abra um perfil do LinkedIn</b></p>
+      </div>
+
+      <div id="rpBody" hidden>
+        <div class="card person">
+          <div class="who">
+            <div id="rpName" class="an-name"></div>
+            <div id="rpRole" class="muted small"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Empresa</h3>
+          <p class="muted small">Lê a página da empresa em segundo plano, sem trocar sua aba — ou cole o texto você mesmo.</p>
+          <button id="rpReadCompany" class="btn block">Ler página da empresa</button>
+          <textarea id="rpCompanyText" placeholder="Texto da empresa (lido automaticamente ou colado aqui)"></textarea>
+        </div>
+
+        <div class="card">
+          <h3>Oferta desta campanha</h3>
+          <textarea id="rpOffer" placeholder="Ex.: De zero a lugar de fala em Produto — advisory executivo para líder de negócio que assumiu produto/plataforma sem vir de Product Management."></textarea>
+        </div>
+
+        <div class="card">
+          <h3>Insights de rapport</h3>
+          <button id="rpInsights" class="btn primary block">Gerar insights (Opus)</button>
+          <ul id="rpInsightsList" class="list"></ul>
+        </div>
+
+        <div class="card">
+          <h3>Conversa</h3>
+          <div id="rpChat" class="chat-log" aria-live="polite"></div>
+          <div class="row">
+            <input id="rpChatInput" placeholder="Comente, limite ou peça um ajuste…" autocomplete="off">
+            <button id="rpChatSend" class="btn primary">Enviar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Rascunho atual</h3>
+          <textarea id="rpDraft" placeholder="O rascunho fechado na conversa aparece aqui. Você também pode editar direto."></textarea>
+          <div class="row">
+            <button id="rpInsert" class="btn">Inserir no campo</button>
+            <button id="rpCopy" class="btn">Copiar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Relatório do piloto</h3>
+        <p class="muted small">Compila todas as sessões do Rapport num .md — para revisar o copy e replicar às outras 4 queries.</p>
+        <button id="rpReport" class="btn block">Gerar relatório (.md)</button>
+      </div>
+    </section>
+
+    <!-- FUNIL -->
+    <section id="tab-funil" class="tab" hidden>
+      <p class="muted">Somente prospecção ativa (contatos captados pela extensão).</p>
+      <div id="bars" class="bars"></div>
+      <p class="muted small">Conversão = alcançaram a etapa ÷ alcançaram a anterior (histórico, não o estado atual).</p>
+      <h3 class="section-title">Contatos</h3>
+      <ul id="contacts" class="list"></ul>
+      <p id="contactsEmpty" class="muted" hidden>Nenhum contato ainda.</p>
+      <p><a href="dashboard.html" target="_blank">Abrir em tela cheia</a></p>
+      <p>
+        <button id="exportData" class="btn" title="Baixa candidatos, contatos, buscas e Rapport em JSON. Credenciais nunca saem.">Exportar dados</button>
+        <span class="muted small">Backup e insumo do replay do Jev. Faça antes de atualizar a extensão.</span>
+      </p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

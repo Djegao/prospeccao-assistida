@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Workshopee Prospecção",
+  "version": "0.2.0",
+  "description": "Fila, mensagens assistidas por IA e pipeline de vendas para prospecção no LinkedIn, em um painel lateral.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "sidePanel"],
+  "host_permissions": [
+    "https://*.linkedin.com/*",
+    "https://api.anthropic.com/*",
+    "https://api.clickup.com/*"
+  ],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": ["https://*.linkedin.com/*"],
+      "js": ["content_script.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": { "default_title": "Abrir Workshopee Prospecção" },
+  "options_page": "options.html"
+}

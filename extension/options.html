@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Opções — Workshopee Prospecção</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="page">
+  <h1>Opções</h1>
+  <p class="muted">As credenciais ficam só em <code>chrome.storage.local</code> e são usadas apenas pelo service worker. Campos secretos em branco mantêm o valor salvo.</p>
+
+  <label>Chave da API Anthropic
+    <input id="anthropicKey" type="password" autocomplete="off" placeholder="sk-ant-...">
+    <span id="anthropicHint" class="muted"></span>
+  </label>
+
+  <label>Token pessoal do ClickUp
+    <input id="clickupToken" type="password" autocomplete="off" placeholder="pk_...">
+    <span id="clickupHint" class="muted"></span>
+  </label>
+
+  <label>ID da lista "Pipeline de Vendas" (ClickUp)
+    <input id="clickupListId" autocomplete="off">
+  </label>
+
+  <label>Status usado quando o contato é adicionado (conexão)
+    <input id="clickupStatusAdicionado" autocomplete="off">
+    <span class="muted">Precisa existir exatamente assim na lista do ClickUp.</span>
+  </label>
+
+  <label>Status usado quando a mensagem de contato é enviada
+    <input id="clickupStatusMensagem" autocomplete="off">
+    <span class="muted">Precisa existir exatamente assim na lista do ClickUp.</span>
+  </label>
+
+  <label>Status usado quando o contato responde
+    <input id="clickupStatusRespondeu" autocomplete="off">
+    <span class="muted">Precisa existir exatamente assim na lista do ClickUp.</span>
+  </label>
+
+  <label>Status usado quando o negócio é fechado
+    <input id="clickupStatusFechado" autocomplete="off">
+    <span class="muted">Precisa existir exatamente assim na lista do ClickUp.</span>
+  </label>
+
+  <label>Status usado quando a reunião é marcada
+    <input id="clickupStatusReuniao" autocomplete="off">
+    <span class="muted">Precisa existir exatamente assim na lista do ClickUp.</span>
+  </label>
+
+  <label>Status usado ao arquivar (rejeitar) um contato que já tem task
+    <input id="clickupStatusArquivo" autocomplete="off">
+    <span class="muted">Precisa existir exatamente assim na lista do ClickUp.</span>
+  </label>
+
+  <label>Sobre a sua oferta (entra no prompt do Haiku)
+    <textarea id="offerContext" placeholder="Ex.: Consultoria e mentoria para ... que ajuda ... a ..."></textarea>
+  </label>
+
+  <p><button id="save" class="primary">Salvar</button> <span id="saved" class="ok"></span></p>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Status do LinkedIn — Workshopee Prospecção</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="page">
+  <h1>Status do LinkedIn</h1>
+  <p class="muted">Prospecção ativa: somente contatos captados pela extensão (source = "tool").</p>
+  <div id="alert" class="alert" hidden></div>
+
+  <h2>Funil</h2>
+  <table>
+    <thead><tr><th>Estado</th><th class="num">Contatos agora</th><th class="num">Conversão da etapa anterior</th></tr></thead>
+    <tbody id="funnel"></tbody>
+  </table>
+  <p class="muted">Conversão = contatos que alcançaram a etapa ÷ contatos que alcançaram a etapa anterior (histórico, não o estado atual).</p>
+
+  <h2>Contatos</h2>
+  <table>
+    <thead><tr><th>Nome</th><th>Empresa</th><th>Estado</th><th>Origem</th><th></th></tr></thead>
+    <tbody id="contacts"></tbody>
+  </table>
+  <p id="empty" class="muted" hidden>Nenhum contato ainda. Abra um perfil no LinkedIn e use "Adicionar à fila".</p>
+
+  <p><button id="flush" hidden>Reenviar pendências do ClickUp</button> <span id="msg" class="muted"></span></p>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
